@@ -127,6 +127,29 @@ import lombok.experimental.SuperBuilder;
                     type: io.kestra.plugin.core.log.Log
                     message: "{{ outputs.prioritize_response | jq('.choices[0].message.tool_calls[0].function.arguments | fromjson | .response_text') | first }}"
                 """
+        ),
+        @Example(
+            full = true,
+            title = "Call OpenAI through an HTTP proxy that requires Basic authentication.",
+            code = """
+                id: openai_chat_proxy
+                namespace: company.team
+
+                tasks:
+                  - id: prompt
+                    type: io.kestra.plugin.openai.ChatCompletion
+                    apiKey: "{{ secret('OPENAI_API_KEY') }}"
+                    model: gpt-4o
+                    messages:
+                      - role: user
+                        content: "Say hello"
+                    proxy:
+                      type: HTTP
+                      address: proxy.example.com
+                      port: 3128
+                      username: "{{ secret('PROXY_USERNAME') }}"
+                      password: "{{ secret('PROXY_PASSWORD') }}"
+                """
         )
     }
 )
