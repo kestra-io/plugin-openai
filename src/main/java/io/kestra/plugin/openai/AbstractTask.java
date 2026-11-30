@@ -85,6 +85,9 @@ public abstract class AbstractTask extends Task implements OpenAiInterface {
         if (rUsername.isPresent() && rPassword.isEmpty()) {
             throw new IllegalArgumentException("proxy.password is required when proxy.username is set");
         }
+        if (rUsername.isEmpty() && rPassword.filter(p -> !p.isBlank()).isPresent()) {
+            throw new IllegalArgumentException("proxy.username is required when proxy.password is set");
+        }
         if (rUsername.isPresent() && rType == Proxy.Type.SOCKS) {
             throw new IllegalArgumentException("proxy.username and proxy.password are not supported with a SOCKS proxy, use `type: HTTP` or remove the credentials");
         }

@@ -255,6 +255,19 @@ class AbstractTaskTest {
     }
 
     @Test
+    void shouldRejectPasswordWithoutUsername() {
+        var proxy = ProxyConfiguration.builder()
+            .type(Property.ofValue(Proxy.Type.HTTP)).address(Property.ofValue("proxy.example.com")).port(Property.ofValue(3128))
+            .username(Property.ofValue(""))
+            .password(Property.ofValue("s3cr3t-value"))
+            .build();
+
+        assertThatThrownBy(() -> proxiedTask(proxy).openAIClient(runContextFactory.of()))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("proxy.username is required when proxy.password is set");
+    }
+
+    @Test
     void shouldRejectSocksWithCredentials() {
         var proxy = ProxyConfiguration.builder()
             .type(Property.ofValue(Proxy.Type.SOCKS)).address(Property.ofValue("proxy.example.com")).port(Property.ofValue(1080))
