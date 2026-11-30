@@ -60,7 +60,7 @@ tasks:
   - id: generate
     type: io.kestra.plugin.openai.CreateImage
     apiKey: "{{ secret('OPENAI_API_KEY') }}"
-    model: gpt-image-2.6-sunburst
+    model: gpt-image-2.6-flare
     prompt: A funny cat in a black suit
 ```
 

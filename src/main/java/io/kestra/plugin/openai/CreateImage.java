@@ -61,7 +61,7 @@ import static io.kestra.core.utils.Rethrow.throwConsumer;
                     type: io.kestra.plugin.openai.CreateImage
                     prompt: A funny cat in a black suit
                     apiKey: "{{ secret('OPENAI_API_KEY') }}"
-                    model: gpt-image-2.6-sunburst
+                    model: gpt-image-2.6-flare
                 """
         )
     }
@@ -93,12 +93,12 @@ public class CreateImage extends AbstractTask implements RunnableTask<CreateImag
 
     @Schema(
         title = "OpenAI image model",
-        description = "Model used to generate images. Defaults to `gpt-image-2.6-sunburst`; `gpt-image-2.6-flare` is the alternative. Any image model accepted by the OpenAI API can be set. OpenAI has shut down `gpt-image-1` and retires `gpt-image-1-mini` and `gpt-image-1.5` on 2026-12-01, so avoid them."
+        description = "Model used to generate images. Defaults to `gpt-image-2.6-flare`, for fast, high-quality everyday image generation; `gpt-image-2.6-flare` is the alternative for detailed compositions and editing precision, at the same token price. Any image model accepted by the OpenAI API can be set. OpenAI has shut down `gpt-image-1` and retires `gpt-image-1-mini` and `gpt-image-1.5` on 2026-12-01, so avoid them."
     )
     @Builder.Default
     @NotNull
     @PluginProperty(group = "advanced")
-    private Property<String> model = Property.ofValue("gpt-image-2.6-sunburst");
+    private Property<String> model = Property.ofValue("gpt-image-2.6-flare");
 
     @Schema(
         title = "Image quality",
