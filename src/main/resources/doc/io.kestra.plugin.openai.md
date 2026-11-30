@@ -21,4 +21,4 @@ proxy:
 
 `ChatCompletion` sends a list of messages to a model and returns the response — use it for single-turn prompts, summarization, classification, or any conversational interaction. `Responses` calls the newer OpenAI Responses API, which is better suited for agentic use cases with tool calls and multi-step reasoning.
 
-`CreateImage` generates an image via DALL-E given a text prompt. `UploadFile` uploads a file to OpenAI — use it to prepare training data for fine-tuning.
+`CreateImage` generates an image with an OpenAI GPT Image model given a text prompt. `UploadFile` uploads a file to OpenAI — use it to prepare training data for fine-tuning.
