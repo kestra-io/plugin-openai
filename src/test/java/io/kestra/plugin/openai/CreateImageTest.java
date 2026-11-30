@@ -146,7 +146,7 @@ class CreateImageTest extends AbstractOpenAITest {
         {
             "default, false, false",
             "default, true, false",
-            "gpt-image-1-mini, true, false",
+            "gpt-image-2.6-flare, true, false",
             "dall-e-3, false, false",
             "dall-e-3, true, true",
             "dall-e-2, true, true"
