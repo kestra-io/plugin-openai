@@ -164,6 +164,7 @@ class CreateImageTest extends AbstractOpenAITest {
 
         var params = task.buildParams(runContext);
 
+        assertThat(params.model().orElseThrow().asString(), is(model.equals("default") ? "gpt-image-2.6-flare" : model));
         assertThat(params.responseFormat().isPresent(), is(expectB64));
         if (expectB64) {
             assertThat(params.responseFormat().orElseThrow(), is(ImageGenerateParams.ResponseFormat.B64_JSON));
