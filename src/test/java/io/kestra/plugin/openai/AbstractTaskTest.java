@@ -6,12 +6,12 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.nio.charset.StandardCharsets;
-import java.util.Base64;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
@@ -151,6 +151,38 @@ class AbstractTaskTest {
             var page = client.models().list();
 
             assertThat(page.data()).isEmpty();
+            assertThat(seenUris).containsExactly("http://api.example.test/v1/models");
+        } finally {
+            proxyServer.stop(0);
+        }
+    }
+
+    @Test
+    void shouldRenderProxyValuesFromExpressions() throws Exception {
+        var seenUris = new CopyOnWriteArrayList<String>();
+        var proxyServer = startProxy("user", "pass", seenUris, new AtomicInteger());
+
+        try {
+            var proxy = ProxyConfiguration.builder()
+                .type(Property.ofValue(Proxy.Type.HTTP))
+                .address(Property.ofExpression("{{ inputs.proxyHost }}"))
+                .port(Property.ofExpression("{{ inputs.proxyPort }}"))
+                .username(Property.ofExpression("{{ inputs.proxyUser }}"))
+                .password(Property.ofExpression("{{ inputs.proxyPassword }}"))
+                .build();
+            var task = proxiedTask(proxy);
+            var runContext = TestsUtils.mockRunContext(
+                runContextFactory, task, Map.of(
+                    "proxyHost", "127.0.0.1",
+                    "proxyPort", proxyServer.getAddress().getPort(),
+                    "proxyUser", "user",
+                    "proxyPassword", "pass"
+                )
+            );
+            var client = task.openAIClient(runContext)
+                .withOptions(b -> b.baseUrl("http://api.example.test/v1"));
+
+            assertThat(client.models().list().data()).isEmpty();
             assertThat(seenUris).containsExactly("http://api.example.test/v1/models");
         } finally {
             proxyServer.stop(0);

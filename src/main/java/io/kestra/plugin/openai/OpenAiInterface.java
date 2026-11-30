@@ -34,8 +34,8 @@ public interface OpenAiInterface {
     @Schema(
         title = "Proxy configuration",
         description = """
-            Route calls to the OpenAI API through a proxy. Set `type: HTTP`, `address` and `port`; `username` and `password` enable Basic proxy authentication (HTTP proxies only, set the password from a secret).
-            When set, it overrides the JVM proxy settings. When unset, the JVM proxy settings apply.
+            Route calls to the OpenAI API through a proxy. Set `type: HTTP` (`type` defaults to `DIRECT`, so it must be set explicitly), `address` and `port`; `username` and `password` enable Basic proxy authentication (HTTP proxies only, set the password from a secret).
+            When `address` is set, this proxy is always used. When `proxy` is unset or `address` is blank, the JVM default proxy selector applies (`http(s).proxyHost`, `http(s).proxyPort`, `http.nonProxyHosts`) without proxy authentication. Kestra's HTTP client proxy settings (`kestra.tasks.http.*`) don't apply to this plugin.
             """
     )
     @PluginProperty(group = "connection")
