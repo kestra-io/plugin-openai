@@ -146,7 +146,7 @@ class CreateImageTest extends AbstractOpenAITest {
         {
             "default, false, false",
             "default, true, false",
-            "gpt-image-1-mini, true, false",
+            "gpt-image-2.6-sunburst, true, false",
             "dall-e-3, false, false",
             "dall-e-3, true, true",
             "dall-e-2, true, true"
@@ -164,6 +164,7 @@ class CreateImageTest extends AbstractOpenAITest {
 
         var params = task.buildParams(runContext);
 
+        assertThat(params.model().orElseThrow().asString(), is(model.equals("default") ? "gpt-image-2.6-flare" : model));
         assertThat(params.responseFormat().isPresent(), is(expectB64));
         if (expectB64) {
             assertThat(params.responseFormat().orElseThrow(), is(ImageGenerateParams.ResponseFormat.B64_JSON));
@@ -182,6 +183,7 @@ class CreateImageTest extends AbstractOpenAITest {
             .apiKey(Property.ofValue(getApiKey()))
             .prompt(Property.ofValue("A funny cat in a black suit"))
             .size(Property.ofValue(CreateImage.SIZE.LARGE))
+            .quality(Property.ofValue(CreateImage.QUALITY.LOW))
             .n(1)
             .download(Property.ofValue(Boolean.FALSE))
             .user(Property.ofValue("test-user"))
@@ -204,6 +206,7 @@ class CreateImageTest extends AbstractOpenAITest {
             .apiKey(Property.ofValue(getApiKey()))
             .prompt(Property.ofValue("A funny cat in a black suit"))
             .size(Property.ofValue(CreateImage.SIZE.LARGE))
+            .quality(Property.ofValue(CreateImage.QUALITY.LOW))
             .download(Property.ofValue(Boolean.TRUE))
             .n(1)
             .user(Property.ofValue("test-user"))
