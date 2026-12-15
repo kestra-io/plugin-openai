@@ -15,7 +15,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.openai.core.ObjectMappers;
 import com.openai.models.responses.*;
 
-import io.kestra.core.exceptions.IllegalVariableEvaluationException;
 import io.kestra.core.models.property.Property;
 import io.kestra.core.runners.RunContext;
 import io.kestra.core.serializers.JacksonMapper;
@@ -116,14 +115,13 @@ public final class ParametersUtils {
      * @return Processed image content
      * @throws IOException if there's an error reading the image
      */
-    private static ResponseInputContent processImageContent(RunContext runContext, ResponseInputContent content) throws IOException, IllegalVariableEvaluationException {
+    private static ResponseInputContent processImageContent(RunContext runContext, ResponseInputContent content) throws IOException {
         ResponseInputImage image = content.asInputImage();
 
         if (image.imageUrl().isPresent()) {
-            String renderedUrl = runContext.render(image.imageUrl().get());
+            var rImageUrl = image.imageUrl().get();
 
             String processedUrl;
-            String filename = FileUtils.getFileName(URI.create(renderedUrl));
             String mimeType;
 
             ResponseInputImage.Detail detail;
@@ -134,17 +132,18 @@ public final class ParametersUtils {
                 detail = ResponseInputImage.Detail.AUTO;
             }
 
-            if (!renderedUrl.startsWith("kestra:///")) {
+            if (!rImageUrl.startsWith("kestra:///")) {
                 return ResponseInputContent.ofInputImage(
                     ResponseInputImage.builder()
-                        .imageUrl(renderedUrl)
+                        .imageUrl(rImageUrl)
                         .detail(detail)
                         .build()
                 );
             }
 
+            var filename = FileUtils.getFileName(URI.create(rImageUrl));
             if (!image._additionalProperties().isEmpty() && !image._additionalProperties().get("mimeType").isMissing()) {
-                mimeType = runContext.render(image._additionalProperties().get("mimeType").toString());
+                mimeType = image._additionalProperties().get("mimeType").toString();
             } else {
                 mimeType = URLConnection.guessContentTypeFromName(filename);
             }
@@ -157,7 +156,7 @@ public final class ParametersUtils {
                 );
             }
 
-            processedUrl = convertKestraUrlToBase64(runContext, renderedUrl, mimeType);
+            processedUrl = convertKestraUrlToBase64(runContext, rImageUrl, mimeType);
 
             return ResponseInputContent.ofInputImage(
                 ResponseInputImage.builder()

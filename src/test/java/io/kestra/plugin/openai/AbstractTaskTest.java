@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -73,6 +74,20 @@ class AbstractTaskTest {
         var ref = new AtomicReference<Timeout>();
         task.openAIClient(runContext).withOptions(b -> ref.set(b.timeout()));
         assertThat(ref.get().request()).isEqualTo(Duration.ofSeconds(600));
+    }
+
+    @Test
+    void shouldRenderApiKeyOnlyOnce() throws Exception {
+        var task = ChatCompletion.builder()
+            .id(IdUtils.create())
+            .type(ChatCompletion.class.getName())
+            .apiKey(Property.ofExpression("{{ key }}"))
+            .model(Property.ofValue("gpt-4o"))
+            .build();
+
+        var ref = new AtomicReference<Optional<String>>();
+        task.openAIClient(runContextFactory.of(Map.of("key", "{{ 7 * 7 }}"))).withOptions(b -> ref.set(b.build().apiKey()));
+        assertThat(ref.get()).contains("{{ 7 * 7 }}");
     }
 
     @Test
