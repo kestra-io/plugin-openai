@@ -4,6 +4,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIf;
@@ -169,6 +170,18 @@ class CreateImageTest extends AbstractOpenAITest {
         if (expectB64) {
             assertThat(params.responseFormat().orElseThrow(), is(ImageGenerateParams.ResponseFormat.B64_JSON));
         }
+    }
+
+    @Test
+    void buildParamsRendersUserOnlyOnce() throws Exception {
+        var task = CreateImage.builder()
+            .prompt(Property.ofValue("A funny cat in a black suit"))
+            .user(Property.ofExpression("{{ userId }}"))
+            .build();
+
+        var params = task.buildParams(runContextFactory.of(Map.of("userId", "{{ 7 * 7 }}")));
+
+        assertThat(params.user().orElse(null), is("{{ 7 * 7 }}"));
     }
 
     @Test

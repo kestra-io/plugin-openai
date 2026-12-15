@@ -126,7 +126,6 @@ public class CreateImage extends AbstractTask implements RunnableTask<CreateImag
     private Property<Boolean> download = Property.ofValue(Boolean.FALSE);
 
     ImageGenerateParams buildParams(RunContext runContext) throws Exception {
-        String user = runContext.render(this.user == null ? null : runContext.render(this.user).as(String.class).orElseThrow());
         String prompt = runContext.render(this.prompt).as(String.class).orElseThrow();
         String model = runContext.render(this.model).as(String.class).orElseThrow();
 
@@ -139,9 +138,7 @@ public class CreateImage extends AbstractTask implements RunnableTask<CreateImag
             paramsBuilder.n(this.n.longValue());
         }
 
-        if (user != null) {
-            paramsBuilder.user(user);
-        }
+        runContext.render(this.user).as(String.class).ifPresent(paramsBuilder::user);
 
         if (this.quality != null) {
             runContext.render(this.quality).as(QUALITY.class)
