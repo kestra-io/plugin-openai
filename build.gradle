@@ -17,6 +17,8 @@ def isBuildSnapshot = version.toString().endsWith("-SNAPSHOT")
 repositories {
     mavenLocal()
     mavenCentral()
+    // R8 is not published on Maven Central
+    google { content { includeGroup 'com.android.tools' } }
     if (isBuildSnapshot) {
         maven { url "https://central.sonatype.com/repository/maven-snapshots/" }
     }
@@ -66,6 +68,9 @@ dependencies {
     }
 
     api 'com.fasterxml.jackson.module:jackson-module-kotlin:2.23.1'
+
+    // shrinks the shadow JAR
+    shadowR8 'com.android.tools:r8:9.1.31'
 }
 
 
@@ -184,6 +189,70 @@ jar {
 shadowJar {
     archiveClassifier.set(null)
     mergeServiceFiles()
+    // always loaded from Kestra by PluginClassLoader, unlike jackson-module-kotlin which Kestra may not ship
+    exclude 'com/fasterxml/jackson/core/**', 'com/fasterxml/jackson/databind/**', 'com/fasterxml/jackson/annotation/**'
+    minimize {
+        r8 {
+            keepRules.add('-keep class io.kestra.plugin.openai.** { *; }')
+            // R8 drops the Kotlin metadata of classes without a `-keep class` rule, and Jackson then sends omitted fields as `null`
+            keepRules.add('-keep,allowshrinking class com.openai.**')
+            // isValid() is serialized as `valid` in task outputs
+            keepRules.add('-keepclassmembers class com.openai.** { public boolean isValid(); }')
+            // Shadow does not pick up the SDK rules by itself
+            keepRuleFiles.from(project.configurations.runtimeClasspath.elements.map { jars ->
+                jars.collect { zipTree(it.asFile).matching { include 'META-INF/proguard/*.pro' } }
+            })
+            args.addAll(project.configurations.compileClasspath.elements.map { jars ->
+                jars.collectMany { ['--classpath', it.asFile.absolutePath] }
+            })
+            // setting args drops Shadow's own no-obfuscation and no-optimization defaults
+            keepRules.add('-dontwarn **\n-dontobfuscate\n-dontoptimize')
+        }
+    }
+}
+
+/**********************************************************************************************************************\
+ * Shadow JAR test
+ **********************************************************************************************************************/
+// Its own source set: the classpath holds Kestra only, so plugin and SDK classes can only come from the shrunk JAR.
+sourceSets {
+    shadowJarTest {
+        resources.srcDir 'src/test/resources'
+    }
+}
+
+dependencies {
+    shadowJarTestAnnotationProcessor enforcedPlatform("io.kestra:platform:$kestraVersion")
+    shadowJarTestImplementation enforcedPlatform("io.kestra:platform:$kestraVersion")
+
+    shadowJarTestAnnotationProcessor "io.micronaut:micronaut-inject-java"
+    shadowJarTestImplementation "io.micronaut.test:micronaut-test-junit5"
+
+    shadowJarTestImplementation group: "io.kestra", name: "core", version: kestraVersion
+    shadowJarTestImplementation group: "io.kestra", name: "tests", version: kestraVersion
+    shadowJarTestImplementation group: "io.kestra", name: "repository-memory", version: kestraVersion
+    shadowJarTestImplementation group: "io.kestra", name: "runner-memory", version: kestraVersion
+    shadowJarTestImplementation group: "io.kestra", name: "storage-local", version: kestraVersion
+
+    shadowJarTestImplementation "org.junit.jupiter:junit-jupiter-engine"
+    shadowJarTestRuntimeOnly "org.junit.platform:junit-platform-launcher"
+    shadowJarTestImplementation "org.assertj:assertj-core"
+}
+
+tasks.register('shadowJarTest', Test) {
+    description = 'Runs the tasks from the shadow JAR, loaded like Kestra loads a plugin.'
+    group = 'verification'
+    testClassesDirs = sourceSets.shadowJarTest.output.classesDirs
+    classpath = sourceSets.shadowJarTest.runtimeClasspath
+    useJUnitPlatform()
+
+    def jarFile = tasks.named('shadowJar').flatMap { it.archiveFile }
+    inputs.file(jarFile)
+    jvmArgumentProviders.add({ ["-Dshadow.jar=${jarFile.get().asFile.absolutePath}"] } as CommandLineArgumentProvider)
+}
+
+tasks.named('check') {
+    dependsOn 'shadowJarTest'
 }
 
 
