@@ -189,6 +189,8 @@ jar {
 shadowJar {
     archiveClassifier.set(null)
     mergeServiceFiles()
+    // `jar` writes the same file, so the shrunk JAR has to be written last
+    mustRunAfter tasks.named('jar')
     // always loaded from Kestra by PluginClassLoader, unlike jackson-module-kotlin which Kestra may not ship
     exclude 'com/fasterxml/jackson/core/**', 'com/fasterxml/jackson/databind/**', 'com/fasterxml/jackson/annotation/**'
     minimize {

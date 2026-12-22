@@ -3,7 +3,6 @@ package io.kestra.plugin.openai;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -552,7 +551,7 @@ class ShadowJarTest {
 
     private static void pipe(InputStream from, Socket to) {
         try {
-            OutputStream out = to.getOutputStream();
+            var out = to.getOutputStream();
             from.transferTo(out);
             to.shutdownOutput();
         } catch (IOException ignored) {
