@@ -48,6 +48,7 @@ import io.kestra.core.serializers.JacksonMapper;
 import io.kestra.core.utils.IdUtils;
 import io.kestra.core.utils.TestsUtils;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.inject.Inject;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -212,6 +213,17 @@ class ShadowJarTest {
         // otherwise the tests would run against the unshrunk SDK
         assertThatThrownBy(() -> getClass().getClassLoader().loadClass("com.openai.client.OpenAIClient"))
             .isInstanceOf(ClassNotFoundException.class);
+    }
+
+    /** Kestra builds the plugin schemas and docs from these annotations. */
+    @Test
+    void jarKeepsSchemaAnnotations() throws Exception {
+        for (var task : List.of("ChatCompletion", "CreateImage", "Responses", "UploadFile")) {
+            assertThat(loader.loadClass("io.kestra.plugin.openai." + task).getAnnotation(Schema.class)).as(task).isNotNull();
+        }
+        assertThat(loader.loadClass("io.kestra.plugin.openai.UploadFile").getDeclaredField("from").getAnnotation(Schema.class))
+            .as("UploadFile.from")
+            .isNotNull();
     }
 
     @Test
