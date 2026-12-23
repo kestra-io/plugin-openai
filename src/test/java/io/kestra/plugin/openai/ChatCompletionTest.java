@@ -116,7 +116,7 @@ class ChatCompletionTest extends AbstractOpenAITest {
         );
 
         List<ChatCompletion.ChatMessage> messages = List.of(
-            buildMessage("user", "I was travelling along the Mediterranean coast, and I ended up in Lyon.")
+            buildMessage("user", "I was travelling through France, and I ended up in Lyon.")
         );
 
         ChatCompletion task = ChatCompletion.builder()
